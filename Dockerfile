@@ -19,6 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     less \
     procps \
     openssh-client \
+    sudo \
     && rm -rf /var/lib/apt/lists/* \
     && ln -sf /usr/local/go/bin/go /usr/local/bin/go \
     && ln -sf /usr/local/go/bin/gofmt /usr/local/bin/gofmt
@@ -26,6 +27,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Align with workspace-agent non-root sandbox user (uid=10000, gid=10000)
 RUN groupadd -g 10000 sandbox \
     && useradd -u 10000 -g 10000 -m -s /bin/bash sandbox \
+    && echo "sandbox ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/sandbox \
+    && chmod 0440 /etc/sudoers.d/sandbox \
     && mkdir -p /home/sandbox/go/pkg/mod /home/sandbox/.cache/go-build \
     && chown -R 10000:10000 /home/sandbox
 
