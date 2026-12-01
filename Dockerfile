@@ -24,6 +24,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && ln -sf /usr/local/go/bin/go /usr/local/bin/go \
     && ln -sf /usr/local/go/bin/gofmt /usr/local/bin/gofmt
 
+# Preinstall Go deadcode & staticcheck analyzers into /usr/local/bin (accessible to root & uid=10000)
+RUN GOTOOLCHAIN=auto GOBIN=/usr/local/bin go install golang.org/x/tools/cmd/deadcode@latest \
+    && GOTOOLCHAIN=auto GOBIN=/usr/local/bin go install honnef.co/go/tools/cmd/staticcheck@latest \
+    && go clean -cache -modcache
+
 # Align with workspace-agent non-root sandbox user (uid=10000, gid=10000)
 RUN groupadd -g 10000 sandbox \
     && useradd -u 10000 -g 10000 -m -s /bin/bash sandbox \
