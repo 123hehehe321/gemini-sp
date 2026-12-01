@@ -19,7 +19,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     less \
     procps \
     openssh-client \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -sf /usr/local/go/bin/go /usr/local/bin/go \
+    && ln -sf /usr/local/go/bin/gofmt /usr/local/bin/gofmt
 
 # Align with workspace-agent non-root sandbox user (uid=10000, gid=10000)
 RUN groupadd -g 10000 sandbox \
