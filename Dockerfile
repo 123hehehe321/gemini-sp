@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3-pip \
     python3-venv \
     ripgrep \
+    shellcheck \
     sqlite3 \
     unzip \
     zip \
@@ -24,9 +25,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && ln -sf /usr/local/go/bin/go /usr/local/bin/go \
     && ln -sf /usr/local/go/bin/gofmt /usr/local/bin/gofmt
 
-# Preinstall Go deadcode & staticcheck analyzers into /usr/local/bin (accessible to root & uid=10000)
+# Preinstall Go deadcode, staticcheck & golangci-lint analyzers into /usr/local/bin (accessible to root & uid=10000)
 RUN GOTOOLCHAIN=auto GOBIN=/usr/local/bin go install golang.org/x/tools/cmd/deadcode@latest \
     && GOTOOLCHAIN=auto GOBIN=/usr/local/bin go install honnef.co/go/tools/cmd/staticcheck@latest \
+    && curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b /usr/local/bin \
+    && chmod 0755 /usr/local/bin/golangci-lint \
+    && golangci-lint --version \
+    && shellcheck --version \
     && go clean -cache -modcache
 
 # Align with workspace-agent non-root sandbox user (uid=10000, gid=10000)
