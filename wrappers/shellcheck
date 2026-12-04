@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+set -eu
+
+REAL="/usr/local/lib/shellcheck.real"
+
+if [ "$#" -eq 0 ]; then
+  exec "$REAL" --help
+fi
+
+for arg in "$@"; do
+  case "$arg" in
+    --version|-V|--help|-h)
+      exec "$REAL" "$@"
+      ;;
+    -S|-S*|--severity|--severity=*|-o|-o*|--enable|--enable=*)
+      echo "[gemini-sp guard] blocked flag '$arg': shellcheck is locked to -S warning --norc (error/warning only, no style/info noise)." >&2
+      exit 2
+      ;;
+  esac
+done
+
+exec "$REAL" --norc -S warning "$@"

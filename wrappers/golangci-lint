@@ -1,0 +1,40 @@
+#!/usr/bin/env sh
+set -eu
+
+REAL="/usr/local/lib/golangci-lint.real"
+CFG="/etc/gemini-sp/golangci.yml"
+
+if [ "$#" -eq 0 ]; then
+  exec "$REAL" --help
+fi
+
+sub="$1"
+case "$sub" in
+  version|--version|help|--help|-h)
+    exec "$REAL" "$@"
+    ;;
+  linters)
+    shift
+    exec "$REAL" linters --config "$CFG" "$@"
+    ;;
+  run)
+    shift
+    for arg in "$@"; do
+      case "$arg" in
+        --enable|--enable=*|-E|-E*|--enable-only|--enable-only=*|--enable-all|\
+        --disable|--disable=*|-D|-D*|--disable-all|\
+        --presets|--presets=*|-p|-p*|\
+        --config|--config=*|-c|-c*|--no-config|--no-config=*|\
+        --fix|--fix=*|--fast|--fast=*)
+          echo "[gemini-sp guard] blocked flag '$arg': golangci-lint is locked to $CFG (7 bug-only linters, no style rules, no --fix)." >&2
+          exit 2
+          ;;
+      esac
+    done
+    exec "$REAL" run --config "$CFG" "$@"
+    ;;
+  *)
+    echo "[gemini-sp guard] blocked subcommand '$sub': only 'run', 'linters', 'version', 'help' are allowed." >&2
+    exit 2
+    ;;
+esac
